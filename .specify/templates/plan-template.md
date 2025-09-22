@@ -47,7 +47,16 @@
 ## Constitution Check
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
 
-[Gates determined based on constitution file]
+- [ ] **Library-First Architecture**: Every feature starts as standalone library, self-contained and independently testable
+- [ ] **Test-Driven Development**: Tests written, user approved, confirmed to fail before implementation (Red-Green-Refactor)
+- [ ] **Financial Data Accuracy**: All calculations achieve 99.99% accuracy with audit trails
+- [ ] **Regional-Modular Design**: Pluggable regional modules with standardized interfaces
+- [ ] **Scenario-Driven Architecture**: Multiple scenario modeling with Monte Carlo simulations (cross-border optional)
+- [ ] **User-Driven Data Management**: Prioritize user input over external data sources, validation and defaults
+- [ ] **Privacy-by-Design Security**: AES-256 encryption, zero-knowledge architecture, regional data residency
+- [ ] **Multi-Regional Compliance**: GDPR, PDPA, PDPO compliance and local financial authority guidelines
+- [ ] **Regional Modularity Architecture**: Certification testing, semantic versioning, rollback capabilities
+- [ ] **Performance Benchmarks**: <200ms calculations, 99.9% uptime, <10MB memory per user across all regions
 
 ## Project Structure
 
@@ -208,4 +217,4 @@ ios/ or android/
 - [ ] Complexity deviations documented
 
 ---
-*Based on Constitution v2.1.1 - See `/memory/constitution.md`*
+*Based on Constitution v2.3.0 - See `/memory/constitution.md`*

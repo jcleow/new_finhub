@@ -82,6 +82,13 @@ When creating this spec from a user prompt:
 - **[Entity 1]**: [What it represents, key attributes without implementation]
 - **[Entity 2]**: [What it represents, relationships to other entities]
 
+### Financial Accuracy Requirements *(mandatory for financial features)*
+- **Calculation Precision**: [Specify decimal precision, rounding rules, audit trail requirements]
+- **Regional Compliance**: [Local regulations that apply - SGP CPF/HDB/IRAS, HKG MPF, UK pension schemes, etc.]
+- **User Data Input**: [What financial data users need to input, validation rules, default values]
+- **Scenario Modeling**: [Types of scenarios supported, Monte Carlo requirements, future cross-border considerations]
+- **Regional Module Impact**: [Which regional modules are affected, certification requirements]
+
 ---
 
 ## Review & Acceptance Checklist
@@ -92,6 +99,11 @@ When creating this spec from a user prompt:
 - [ ] Focused on user value and business needs
 - [ ] Written for non-technical stakeholders
 - [ ] All mandatory sections completed
+- [ ] Financial accuracy requirements specified (if applicable)
+- [ ] Regional compliance requirements identified (if applicable)
+- [ ] Regional module impacts documented (if applicable)
+- [ ] Library-first architecture considered (feature as standalone library)
+- [ ] Test-driven development approach planned (tests before implementation)
 
 ### Requirement Completeness
 - [ ] No [NEEDS CLARIFICATION] markers remain

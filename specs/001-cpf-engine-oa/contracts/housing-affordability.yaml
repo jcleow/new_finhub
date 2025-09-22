@@ -1,0 +1,246 @@
+openapi: 3.0.3
+info:
+  title: Housing Affordability API
+  version: 1.0.0
+  description: API for HDB affordability calculations and loan comparisons
+
+paths:
+  /api/housing/affordability:
+    post:
+      summary: Calculate housing affordability
+      description: Determine affordability for HDB properties including grants and loan options
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - propertyType
+                - propertyPrice
+                - householdIncome
+                - currentAge
+                - isFirstTimer
+              properties:
+                propertyType:
+                  type: string
+                  enum: [HDB_BTO, HDB_RESALE, CONDO, LANDED]
+                  example: HDB_BTO
+                propertyPrice:
+                  type: number
+                  format: decimal
+                  minimum: 0
+                  example: 450000.00
+                householdIncome:
+                  type: number
+                  format: decimal
+                  minimum: 0
+                  example: 8000.00
+                  description: Combined gross monthly household income
+                currentAge:
+                  type: integer
+                  minimum: 21
+                  maximum: 65
+                isFirstTimer:
+                  type: boolean
+                  example: true
+                  description: First-time property buyer
+                existingProperty:
+                  type: boolean
+                  example: false
+                citizenship:
+                  type: string
+                  enum: [CITIZEN, PR, FOREIGNER]
+                  example: CITIZEN
+                currentCPFOABalance:
+                  type: number
+                  format: decimal
+                  minimum: 0
+                  example: 100000.00
+      responses:
+        '200':
+          description: Affordability analysis results
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  isAffordable:
+                    type: boolean
+                  affordabilityRatio:
+                    type: number
+                    format: decimal
+                    description: Percentage of income required for mortgage
+                  eligibleGrants:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        grantType:
+                          type: string
+                          enum: [CPF_HOUSING_GRANT, FAMILY_GRANT, STEP_UP_GRANT, PROXIMITY_GRANT]
+                        amount:
+                          type: number
+                          format: decimal
+                        eligibilityReasons:
+                          type: array
+                          items:
+                            type: string
+                  totalGrantsEligible:
+                    type: number
+                    format: decimal
+                  netPropertyPrice:
+                    type: number
+                    format: decimal
+                    description: Property price after grants
+                  loanOptions:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/LoanOption'
+                  recommendations:
+                    type: array
+                    items:
+                      type: string
+
+  /api/housing/loan-comparison:
+    post:
+      summary: Compare HDB vs bank loan options
+      description: Detailed comparison of HDB loan vs bank loan scenarios
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - loanAmount
+                - loanTenure
+                - monthlyIncome
+              properties:
+                loanAmount:
+                  type: number
+                  format: decimal
+                  minimum: 0
+                  example: 350000.00
+                loanTenure:
+                  type: integer
+                  minimum: 5
+                  maximum: 30
+                  example: 25
+                  description: Loan tenure in years
+                monthlyIncome:
+                  type: number
+                  format: decimal
+                  minimum: 0
+                  example: 8000.00
+                bankInterestRate:
+                  type: number
+                  format: decimal
+                  minimum: 0.01
+                  maximum: 0.1
+                  example: 0.035
+                  description: Annual bank loan interest rate
+      responses:
+        '200':
+          description: Loan comparison results
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  hdbLoan:
+                    $ref: '#/components/schemas/LoanDetails'
+                  bankLoan:
+                    $ref: '#/components/schemas/LoanDetails'
+                  comparison:
+                    type: object
+                    properties:
+                      totalInterestSavings:
+                        type: number
+                        format: decimal
+                        description: Potential savings choosing one over the other
+                      recommendedOption:
+                        type: string
+                        enum: [HDB_LOAN, BANK_LOAN]
+                      reasoning:
+                        type: array
+                        items:
+                          type: string
+                  msrTdsrCompliance:
+                    type: object
+                    properties:
+                      msrRatio:
+                        type: number
+                        format: decimal
+                      msrCompliant:
+                        type: boolean
+                      tdsrRatio:
+                        type: number
+                        format: decimal
+                      tdsrCompliant:
+                        type: boolean
+
+components:
+  schemas:
+    LoanOption:
+      type: object
+      properties:
+        loanType:
+          type: string
+          enum: [HDB_LOAN, BANK_LOAN]
+        interestRate:
+          type: number
+          format: decimal
+        monthlyInstallment:
+          type: number
+          format: decimal
+        totalInterest:
+          type: number
+          format: decimal
+        loanToValue:
+          type: number
+          format: decimal
+        eligibility:
+          type: boolean
+        requirements:
+          type: array
+          items:
+            type: string
+
+    LoanDetails:
+      type: object
+      properties:
+        loanType:
+          type: string
+        interestRate:
+          type: number
+          format: decimal
+        monthlyInstallment:
+          type: number
+          format: decimal
+        totalInterestPayable:
+          type: number
+          format: decimal
+        totalAmountPayable:
+          type: number
+          format: decimal
+        loanToValueRatio:
+          type: number
+          format: decimal
+        advantages:
+          type: array
+          items:
+            type: string
+        disadvantages:
+          type: array
+          items:
+            type: string
+
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+security:
+  - BearerAuth: []

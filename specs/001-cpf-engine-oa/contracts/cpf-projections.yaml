@@ -1,0 +1,161 @@
+openapi: 3.0.3
+info:
+  title: CPF Projections API
+  version: 1.0.0
+  description: API for CPF balance projections and scenario analysis
+
+paths:
+  /api/cpf/projections:
+    post:
+      summary: Calculate CPF projections
+      description: Generate CPF balance projections based on user input and scenario parameters
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - currentAge
+                - retirementAge
+                - monthlyIncome
+                - currentOABalance
+                - currentSABalance
+                - currentMABalance
+              properties:
+                currentAge:
+                  type: integer
+                  minimum: 18
+                  maximum: 67
+                  example: 30
+                retirementAge:
+                  type: integer
+                  minimum: 55
+                  maximum: 67
+                  example: 65
+                monthlyIncome:
+                  type: number
+                  format: decimal
+                  minimum: 0
+                  example: 5000.00
+                salaryGrowthRate:
+                  type: number
+                  format: decimal
+                  minimum: -0.1
+                  maximum: 0.5
+                  example: 0.03
+                currentOABalance:
+                  type: number
+                  format: decimal
+                  minimum: 0
+                  example: 50000.00
+                currentSABalance:
+                  type: number
+                  format: decimal
+                  minimum: 0
+                  example: 30000.00
+                currentMABalance:
+                  type: number
+                  format: decimal
+                  minimum: 0
+                  example: 15000.00
+                annualTopUp:
+                  type: number
+                  format: decimal
+                  minimum: 0
+                  example: 7000.00
+      responses:
+        '200':
+          description: Projection results
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  projectionId:
+                    type: string
+                    format: uuid
+                  scenarioName:
+                    type: string
+                  yearlyProjections:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        age:
+                          type: integer
+                        year:
+                          type: integer
+                        oaBalance:
+                          type: number
+                          format: decimal
+                        saBalance:
+                          type: number
+                          format: decimal
+                        maBalance:
+                          type: number
+                          format: decimal
+                        totalBalance:
+                          type: number
+                          format: decimal
+                        annualIncome:
+                          type: number
+                          format: decimal
+                        cpfContributions:
+                          type: number
+                          format: decimal
+                        interestEarned:
+                          type: number
+                          format: decimal
+                  retirementSummary:
+                    type: object
+                    properties:
+                      totalCPFAtRetirement:
+                        type: number
+                        format: decimal
+                      eligibleForFullRetirementSum:
+                        type: boolean
+                      retirementAccountAmount:
+                        type: number
+                        format: decimal
+        '400':
+          description: Invalid input parameters
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                  details:
+                    type: array
+                    items:
+                      type: string
+        '500':
+          description: Internal server error
+
+  /api/cpf/projections/{projectionId}:
+    get:
+      summary: Get projection by ID
+      parameters:
+        - name: projectionId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Projection details
+        '404':
+          description: Projection not found
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+security:
+  - BearerAuth: []

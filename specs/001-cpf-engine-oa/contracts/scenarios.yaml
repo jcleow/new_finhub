@@ -1,0 +1,389 @@
+openapi: 3.0.3
+info:
+  title: Scenario Analysis API
+  version: 1.0.0
+  description: API for financial scenario modeling and comparison
+
+paths:
+  /api/scenarios:
+    get:
+      summary: List user scenarios
+      description: Get all scenarios for the authenticated user
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+      responses:
+        '200':
+          description: List of user scenarios
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  scenarios:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ScenarioSummary'
+                  total:
+                    type: integer
+                  limit:
+                    type: integer
+                  offset:
+                    type: integer
+
+    post:
+      summary: Create new scenario
+      description: Create a new financial planning scenario
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateScenarioRequest'
+      responses:
+        '201':
+          description: Scenario created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Scenario'
+        '400':
+          description: Invalid scenario parameters
+
+  /api/scenarios/{scenarioId}:
+    get:
+      summary: Get scenario details
+      parameters:
+        - name: scenarioId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Scenario details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Scenario'
+        '404':
+          description: Scenario not found
+
+    put:
+      summary: Update scenario
+      parameters:
+        - name: scenarioId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateScenarioRequest'
+      responses:
+        '200':
+          description: Scenario updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Scenario'
+
+    delete:
+      summary: Delete scenario
+      parameters:
+        - name: scenarioId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Scenario deleted successfully
+        '404':
+          description: Scenario not found
+
+  /api/scenarios/compare:
+    post:
+      summary: Compare multiple scenarios
+      description: Compare outcomes across different scenarios
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - scenarioIds
+              properties:
+                scenarioIds:
+                  type: array
+                  items:
+                    type: string
+                    format: uuid
+                  minItems: 2
+                  maxItems: 5
+                comparisonMetrics:
+                  type: array
+                  items:
+                    type: string
+                    enum: [RETIREMENT_BALANCE, MONTHLY_PAYOUT, TAX_SAVINGS, HOUSING_EQUITY]
+      responses:
+        '200':
+          description: Scenario comparison results
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  comparisonId:
+                    type: string
+                    format: uuid
+                  scenarios:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ScenarioComparison'
+                  summary:
+                    type: object
+                    properties:
+                      bestForRetirement:
+                        type: string
+                        format: uuid
+                      bestForLiquidity:
+                        type: string
+                        format: uuid
+                      mostConservative:
+                        type: string
+                        format: uuid
+                      riskAnalysis:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            scenarioId:
+                              type: string
+                              format: uuid
+                            riskLevel:
+                              type: string
+                              enum: [LOW, MEDIUM, HIGH]
+                            factors:
+                              type: array
+                              items:
+                                type: string
+
+components:
+  schemas:
+    ScenarioSummary:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        description:
+          type: string
+        retirementAge:
+          type: integer
+        projectedRetirementBalance:
+          type: number
+          format: decimal
+        createdAt:
+          type: string
+          format: date-time
+        isActive:
+          type: boolean
+
+    Scenario:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        description:
+          type: string
+        currentAge:
+          type: integer
+        retirementAge:
+          type: integer
+        monthlyIncome:
+          type: number
+          format: decimal
+        salaryGrowthRate:
+          type: number
+          format: decimal
+        cpfTopUpAnnual:
+          type: number
+          format: decimal
+        housingScenario:
+          type: object
+          properties:
+            includeProperty:
+              type: boolean
+            propertyType:
+              type: string
+            propertyPrice:
+              type: number
+              format: decimal
+            purchaseAge:
+              type: integer
+        assumptions:
+          type: object
+          additionalProperties: true
+        results:
+          type: object
+          properties:
+            totalCPFAtRetirement:
+              type: number
+              format: decimal
+            monthlyRetirementIncome:
+              type: number
+              format: decimal
+            totalTaxSavings:
+              type: number
+              format: decimal
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    CreateScenarioRequest:
+      type: object
+      required:
+        - name
+        - currentAge
+        - retirementAge
+        - monthlyIncome
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        description:
+          type: string
+          maxLength: 500
+        currentAge:
+          type: integer
+          minimum: 18
+          maximum: 67
+        retirementAge:
+          type: integer
+          minimum: 55
+          maximum: 67
+        monthlyIncome:
+          type: number
+          format: decimal
+          minimum: 0
+        salaryGrowthRate:
+          type: number
+          format: decimal
+          minimum: -0.1
+          maximum: 0.5
+          default: 0.03
+        cpfTopUpAnnual:
+          type: number
+          format: decimal
+          minimum: 0
+          default: 0
+        assumptions:
+          type: object
+          additionalProperties: true
+
+    UpdateScenarioRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        description:
+          type: string
+          maxLength: 500
+        retirementAge:
+          type: integer
+          minimum: 55
+          maximum: 67
+        monthlyIncome:
+          type: number
+          format: decimal
+          minimum: 0
+        salaryGrowthRate:
+          type: number
+          format: decimal
+          minimum: -0.1
+          maximum: 0.5
+        cpfTopUpAnnual:
+          type: number
+          format: decimal
+          minimum: 0
+        assumptions:
+          type: object
+          additionalProperties: true
+
+    ScenarioComparison:
+      type: object
+      properties:
+        scenarioId:
+          type: string
+          format: uuid
+        scenarioName:
+          type: string
+        metrics:
+          type: object
+          properties:
+            retirementBalance:
+              type: number
+              format: decimal
+            monthlyPayout:
+              type: number
+              format: decimal
+            totalContributions:
+              type: number
+              format: decimal
+            totalInterest:
+              type: number
+              format: decimal
+            taxSavings:
+              type: number
+              format: decimal
+            housingEquity:
+              type: number
+              format: decimal
+        ranking:
+          type: object
+          properties:
+            overallRank:
+              type: integer
+            retirementIncomeRank:
+              type: integer
+            liquidityRank:
+              type: integer
+
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+security:
+  - BearerAuth: []

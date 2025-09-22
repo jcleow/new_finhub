@@ -13,10 +13,13 @@
    → contracts/: Each file → contract test task
    → research.md: Extract decisions → setup tasks
 3. Generate tasks by category:
-   → Setup: project init, dependencies, linting
-   → Tests: contract tests, integration tests
-   → Core: models, services, CLI commands
-   → Integration: DB, middleware, logging
+   → Setup: project init, dependencies, linting, regional module framework
+   → Library: extract features into standalone libraries, library testing and documentation
+   → Tests: contract tests, integration tests, financial accuracy tests, regional compliance tests
+   → Core: models, services, CLI commands, calculation engines, regional modules
+   → Integration: DB, middleware, logging, user data input systems
+   → Security: encryption, multi-regional compliance (GDPR/PDPA/PDPO), audit trails
+   → Regional: module certification, data residency validation (cross-border testing optional)
    → Polish: unit tests, performance, docs
 4. Apply task rules:
    → Different files = mark [P] for parallel
@@ -48,33 +51,45 @@
 - [ ] T003 [P] Configure linting and formatting tools
 
 ## Phase 3.2: Tests First (TDD) ⚠️ MUST COMPLETE BEFORE 3.3
-**CRITICAL: These tests MUST be written and MUST FAIL before ANY implementation**
+**CRITICAL: These tests MUST be written, USER APPROVED, and CONFIRMED TO FAIL before ANY implementation**
+**Constitutional Requirement: Tests → User Approval → Tests Fail → Implementation → Tests Pass → Refactor**
 - [ ] T004 [P] Contract test POST /api/users in tests/contract/test_users_post.py
 - [ ] T005 [P] Contract test GET /api/users/{id} in tests/contract/test_users_get.py
 - [ ] T006 [P] Integration test user registration in tests/integration/test_registration.py
 - [ ] T007 [P] Integration test auth flow in tests/integration/test_auth.py
+- [ ] T008 [P] Financial accuracy test 99.99% precision in tests/financial/test_accuracy.py
+- [ ] T009 [P] Regional compliance test SGP CPF calculations in tests/compliance/sgp/test_cpf.py
+- [ ] T010 [P] Regional module framework test in tests/regional/test_module_interface.py
 
 ## Phase 3.3: Core Implementation (ONLY after tests are failing)
-- [ ] T008 [P] User model in src/models/user.py
-- [ ] T009 [P] UserService CRUD in src/services/user_service.py
-- [ ] T010 [P] CLI --create-user in src/cli/user_commands.py
-- [ ] T011 POST /api/users endpoint
-- [ ] T012 GET /api/users/{id} endpoint
-- [ ] T013 Input validation
-- [ ] T014 Error handling and logging
+- [ ] T011 [P] User model in src/models/user.py
+- [ ] T012 [P] UserService CRUD in src/services/user_service.py
+- [ ] T013 [P] CLI --create-user in src/cli/user_commands.py
+- [ ] T014 [P] Financial calculation engine in src/engines/financial_calculator.py
+- [ ] T015 [P] Regional module interface in src/regional/module_interface.py
+- [ ] T016 [P] Singapore regional module in src/regional/modules/singapore.py
+- [ ] T017 POST /api/users endpoint
+- [ ] T018 GET /api/users/{id} endpoint
+- [ ] T019 Input validation with financial precision
+- [ ] T020 Error handling and audit logging
 
 ## Phase 3.4: Integration
-- [ ] T015 Connect UserService to DB
-- [ ] T016 Auth middleware
-- [ ] T017 Request/response logging
-- [ ] T018 CORS and security headers
+- [ ] T021 Connect UserService to DB with encryption
+- [ ] T022 Auth middleware with MFA support
+- [ ] T023 Request/response audit logging
+- [ ] T024 CORS and security headers
+- [ ] T025 User data input validation and processing
+- [ ] T026 Regional module certification pipeline
 
 ## Phase 3.5: Polish
-- [ ] T019 [P] Unit tests for validation in tests/unit/test_validation.py
-- [ ] T020 Performance tests (<200ms)
-- [ ] T021 [P] Update docs/api.md
-- [ ] T022 Remove duplication
-- [ ] T023 Run manual-testing.md
+- [ ] T027 [P] Unit tests for validation in tests/unit/test_validation.py
+- [ ] T028 Performance tests (<200ms financial calculations across regions)
+- [ ] T029 [P] Update docs/api.md
+- [ ] T030 Remove duplication
+- [ ] T031 Run manual-testing.md
+- [ ] T032 Multi-regional compliance verification (GDPR/PDPA/PDPO)
+- [ ] T033 Regional regulatory compliance audit per jurisdiction
+- [ ] T034 User data input validation testing
 
 ## Dependencies
 - Tests (T004-T007) before implementation (T008-T014)
@@ -93,7 +108,8 @@ Task: "Integration test auth in tests/integration/test_auth.py"
 
 ## Notes
 - [P] tasks = different files, no dependencies
-- Verify tests fail before implementing
+- **CONSTITUTIONAL REQUIREMENT**: Verify tests fail AND get user approval before implementing
+- **Red-Green-Refactor**: Tests fail → implementation → tests pass → refactor
 - Commit after each task
 - Avoid: vague tasks, same file conflicts
 

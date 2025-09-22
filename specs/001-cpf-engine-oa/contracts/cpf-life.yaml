@@ -1,0 +1,179 @@
+openapi: 3.0.3
+info:
+  title: CPF LIFE API
+  version: 1.0.0
+  description: API for CPF LIFE payout calculations and plan comparisons
+
+paths:
+  /api/cpf-life/calculate:
+    post:
+      summary: Calculate CPF LIFE payouts
+      description: Calculate monthly payouts for different CPF LIFE plans
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - retirementSum
+                - startAge
+              properties:
+                retirementSum:
+                  type: number
+                  format: decimal
+                  minimum: 0
+                  example: 198800.00
+                  description: Amount allocated to CPF LIFE
+                startAge:
+                  type: integer
+                  minimum: 55
+                  maximum: 70
+                  example: 65
+                  description: Age when payouts begin
+                planTypes:
+                  type: array
+                  items:
+                    type: string
+                    enum: [STANDARD, BASIC, ESCALATING]
+                  example: ["STANDARD", "BASIC", "ESCALATING"]
+      responses:
+        '200':
+          description: CPF LIFE payout calculations
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  calculationId:
+                    type: string
+                    format: uuid
+                  plans:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        planType:
+                          type: string
+                          enum: [STANDARD, BASIC, ESCALATING]
+                        monthlyPayout:
+                          type: number
+                          format: decimal
+                        annualPayout:
+                          type: number
+                          format: decimal
+                        bequestAmount:
+                          type: number
+                          format: decimal
+                        totalPayoutsLifetime:
+                          type: number
+                          format: decimal
+                        breakEvenAge:
+                          type: integer
+                          description: Age when total payouts equal retirement sum
+                  comparison:
+                    type: object
+                    properties:
+                      recommendedPlan:
+                        type: string
+                      reasoning:
+                        type: string
+        '400':
+          description: Invalid calculation parameters
+
+  /api/cpf-life/plans/compare:
+    post:
+      summary: Compare CPF LIFE plans
+      description: Detailed comparison of CPF LIFE plan features and payouts
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - retirementSum
+                - startAge
+                - lifeExpectancy
+              properties:
+                retirementSum:
+                  type: number
+                  format: decimal
+                startAge:
+                  type: integer
+                lifeExpectancy:
+                  type: integer
+                  minimum: 65
+                  maximum: 100
+                  example: 85
+      responses:
+        '200':
+          description: Detailed plan comparison
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  standardPlan:
+                    $ref: '#/components/schemas/CPFLifePlanDetails'
+                  basicPlan:
+                    $ref: '#/components/schemas/CPFLifePlanDetails'
+                  escalatingPlan:
+                    $ref: '#/components/schemas/CPFLifePlanDetails'
+                  scenarios:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        scenarioName:
+                          type: string
+                        lifeExpectancy:
+                          type: integer
+                        standardTotal:
+                          type: number
+                          format: decimal
+                        basicTotal:
+                          type: number
+                          format: decimal
+                        escalatingTotal:
+                          type: number
+                          format: decimal
+
+components:
+  schemas:
+    CPFLifePlanDetails:
+      type: object
+      properties:
+        planType:
+          type: string
+        monthlyPayout:
+          type: number
+          format: decimal
+        payoutGrowthRate:
+          type: number
+          format: decimal
+          description: Annual payout increase rate (for escalating plan)
+        bequestAmount:
+          type: number
+          format: decimal
+        features:
+          type: array
+          items:
+            type: string
+        pros:
+          type: array
+          items:
+            type: string
+        cons:
+          type: array
+          items:
+            type: string
+
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+security:
+  - BearerAuth: []
